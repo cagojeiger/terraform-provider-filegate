@@ -36,7 +36,7 @@ provider "filegate" {
 
 ## 리소스
 
-- `filegate_storage` — s3 호환 저장 공간 (직결 기본, `force_relay`로 중계 강제)
+- `filegate_storage_s3` — s3 호환 저장 공간 (직결 기본, `force_relay`로 중계 강제)
 - `filegate_storage_fs` — 로컬/NFS 파일시스템 저장 공간 (항상 중계)
 - `filegate_client` — 서비스 신원
 - `filegate_client_key` — 클라이언트 키 (해시만 등록; raw는 TF state에만)

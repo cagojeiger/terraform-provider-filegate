@@ -12,10 +12,14 @@ import (
 )
 
 // filegateProvider는 provider 블록(연결 정보)만 다룬다. 리소스가 등록부다.
-type filegateProvider struct{}
+type filegateProvider struct {
+	version string
+}
 
-func New() provider.Provider {
-	return &filegateProvider{}
+func New(version string) func() provider.Provider {
+	return func() provider.Provider {
+		return &filegateProvider{version: version}
+	}
 }
 
 type providerModel struct {
@@ -29,6 +33,7 @@ func (p *filegateProvider) Metadata(
 	response *provider.MetadataResponse,
 ) {
 	response.TypeName = "filegate"
+	response.Version = p.version
 }
 
 func (p *filegateProvider) Schema(
@@ -93,7 +98,7 @@ func (p *filegateProvider) Configure(
 
 func (p *filegateProvider) Resources(_ context.Context) []func() resource.Resource {
 	return []func() resource.Resource{
-		NewStorageResource,
+		NewStorageS3Resource,
 		NewStorageFsResource,
 		NewClientResource,
 		NewClientKeyResource,

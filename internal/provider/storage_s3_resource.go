@@ -15,17 +15,17 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// filegate_storage — S3 호환 저장 공간 등록 (spec 01 등록부).
+// filegate_storage_s3 — S3 호환 저장 공간 등록 (spec 01 등록부).
 // apply = 등록(즉석 접근 검증 포함), destroy = 등록 해제.
-type storageResource struct {
+type storageS3Resource struct {
 	client *apiClient
 }
 
-func NewStorageResource() resource.Resource {
-	return &storageResource{}
+func NewStorageS3Resource() resource.Resource {
+	return &storageS3Resource{}
 }
 
-type storageResourceModel struct {
+type storageS3ResourceModel struct {
 	ID             types.String `tfsdk:"id"`
 	ForceRelay     types.Bool   `tfsdk:"force_relay"`
 	Endpoint       types.String `tfsdk:"endpoint"`
@@ -54,15 +54,15 @@ type storageAPIModel struct {
 	CapacityBytes  int64  `json:"capacity_bytes"`
 }
 
-func (r *storageResource) Metadata(
+func (r *storageS3Resource) Metadata(
 	_ context.Context,
 	request resource.MetadataRequest,
 	response *resource.MetadataResponse,
 ) {
-	response.TypeName = request.ProviderTypeName + "_storage"
+	response.TypeName = request.ProviderTypeName + "_storage_s3"
 }
 
-func (r *storageResource) Schema(
+func (r *storageS3Resource) Schema(
 	_ context.Context,
 	_ resource.SchemaRequest,
 	response *resource.SchemaResponse,
@@ -131,7 +131,7 @@ func (r *storageResource) Schema(
 	}
 }
 
-func (r *storageResource) Configure(
+func (r *storageS3Resource) Configure(
 	_ context.Context,
 	request resource.ConfigureRequest,
 	response *resource.ConfigureResponse,
@@ -139,12 +139,12 @@ func (r *storageResource) Configure(
 	r.client = configureAPIClient(request, response)
 }
 
-func (r *storageResource) Create(
+func (r *storageS3Resource) Create(
 	ctx context.Context,
 	request resource.CreateRequest,
 	response *resource.CreateResponse,
 ) {
-	var plan storageResourceModel
+	var plan storageS3ResourceModel
 	response.Diagnostics.Append(request.Plan.Get(ctx, &plan)...)
 	if response.Diagnostics.HasError() {
 		return
@@ -159,12 +159,12 @@ func (r *storageResource) Create(
 	response.Diagnostics.Append(response.State.Set(ctx, state)...)
 }
 
-func (r *storageResource) Read(
+func (r *storageS3Resource) Read(
 	ctx context.Context,
 	request resource.ReadRequest,
 	response *resource.ReadResponse,
 ) {
-	var state storageResourceModel
+	var state storageS3ResourceModel
 	response.Diagnostics.Append(request.State.Get(ctx, &state)...)
 	if response.Diagnostics.HasError() {
 		return
@@ -196,12 +196,12 @@ func (r *storageResource) Read(
 	response.Diagnostics.Append(response.State.Set(ctx, state)...)
 }
 
-func (r *storageResource) Update(
+func (r *storageS3Resource) Update(
 	ctx context.Context,
 	request resource.UpdateRequest,
 	response *resource.UpdateResponse,
 ) {
-	var plan storageResourceModel
+	var plan storageS3ResourceModel
 	response.Diagnostics.Append(request.Plan.Get(ctx, &plan)...)
 	if response.Diagnostics.HasError() {
 		return
@@ -218,12 +218,12 @@ func (r *storageResource) Update(
 	response.Diagnostics.Append(response.State.Set(ctx, state)...)
 }
 
-func (r *storageResource) Delete(
+func (r *storageS3Resource) Delete(
 	ctx context.Context,
 	request resource.DeleteRequest,
 	response *resource.DeleteResponse,
 ) {
-	var state storageResourceModel
+	var state storageS3ResourceModel
 	response.Diagnostics.Append(request.State.Get(ctx, &state)...)
 	if response.Diagnostics.HasError() {
 		return
@@ -236,7 +236,7 @@ func (r *storageResource) Delete(
 	}
 }
 
-func apiModelFrom(model storageResourceModel) storageAPIModel {
+func apiModelFrom(model storageS3ResourceModel) storageAPIModel {
 	return storageAPIModel{
 		ID:             model.ID.ValueString(),
 		Kind:           "s3",
@@ -252,7 +252,7 @@ func apiModelFrom(model storageResourceModel) storageAPIModel {
 	}
 }
 
-func stateWithResolvedPublicEndpoint(model storageResourceModel) storageResourceModel {
+func stateWithResolvedPublicEndpoint(model storageS3ResourceModel) storageS3ResourceModel {
 	// 생략(null/unknown)만 서버 기본값(endpoint)으로 해석한다. 명시된 값은
 	// 그대로 둔다 — 빈 문자열은 스키마 validator가 plan에서 거른다.
 	if model.PublicEndpoint.IsNull() || model.PublicEndpoint.IsUnknown() {
