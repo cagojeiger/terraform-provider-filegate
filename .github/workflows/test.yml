@@ -1,0 +1,40 @@
+# 분리된 리포의 CI (dormant in monorepo — split 후 활성화).
+# 모노레포에서는 루트 ci.yml의 terraform-provider 잡이 같은 검사를 돌린다.
+#
+# 계약 드리프트 방지용 acceptance test(TF_ACC)는 여기 추가한다 —
+# ghcr의 filegate 컨테이너 + Postgres를 띄우고 실제 terraform apply를 돌린다.
+# (지금은 유닛만; acceptance 잡은 분리 후 서버 이미지 태그가 정해지면 추가.)
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: 'go.mod'
+          cache: true
+
+      - name: Format
+        run: test -z "$(gofmt -l .)"
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Build
+        run: go build ./...
+
+      - name: Test
+        run: go test ./...

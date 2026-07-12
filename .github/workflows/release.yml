@@ -1,0 +1,44 @@
+# 분리된 terraform-provider-filegate 리포의 릴리스 워크플로 (dormant in monorepo —
+# GitHub는 리포 루트의 .github/workflows만 읽으므로, subtree split 후에만 활성화된다).
+#
+# 태그 vX.Y.Z push → goreleaser가 산출물을 만들고 GPG로 서명해 GitHub 릴리스에
+# 올린다. registry.terraform.io가 이 릴리스를 읽어 자동 설치를 제공한다.
+#
+# 필요한 secrets: GPG_PRIVATE_KEY, PASSPHRASE (공개키는 레지스트리에 등록).
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  goreleaser:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: 'go.mod'
+          cache: true
+
+      - name: Import GPG key
+        id: import_gpg
+        uses: crazy-max/ghaction-import-gpg@v6
+        with:
+          gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
+          passphrase: ${{ secrets.PASSPHRASE }}
+
+      - name: Run GoReleaser
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          args: release --clean
+        env:
+          GPG_FINGERPRINT: ${{ steps.import_gpg.outputs.fingerprint }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
