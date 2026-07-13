@@ -68,7 +68,7 @@ func (r *clientKeyResource) Configure(
 }
 
 func (r *clientKeyResource) keyPath(model clientKeyResourceModel) string {
-	return "/admin/clients/" + url.PathEscape(model.ClientID.ValueString()) +
+	return "/api/admin/v1/clients/" + url.PathEscape(model.ClientID.ValueString()) +
 		"/keys/" + url.PathEscape(model.KeyHash.ValueString())
 }
 
@@ -83,7 +83,7 @@ func (r *clientKeyResource) Create(
 		return
 	}
 
-	path := "/admin/clients/" + url.PathEscape(plan.ClientID.ValueString()) + "/keys"
+	path := "/api/admin/v1/clients/" + url.PathEscape(plan.ClientID.ValueString()) + "/keys"
 	body := map[string]string{"key_hash": plan.KeyHash.ValueString()}
 	if _, err := r.client.do(ctx, http.MethodPost, path, body, nil); err != nil {
 		response.Diagnostics.AddError("client key registration failed", err.Error())

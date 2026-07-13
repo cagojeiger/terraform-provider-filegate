@@ -73,7 +73,7 @@ func (r *clientResource) Create(
 	}
 
 	body := map[string]string{"id": plan.ID.ValueString()}
-	if _, err := r.client.do(ctx, http.MethodPost, "/admin/clients", body, nil); err != nil {
+	if _, err := r.client.do(ctx, http.MethodPost, "/api/admin/v1/clients", body, nil); err != nil {
 		response.Diagnostics.AddError("client registration failed", err.Error())
 		return
 	}
@@ -92,7 +92,7 @@ func (r *clientResource) Read(
 	}
 
 	status, err := r.client.do(
-		ctx, http.MethodGet, "/admin/clients/"+url.PathEscape(state.ID.ValueString()), nil, nil,
+		ctx, http.MethodGet, "/api/admin/v1/clients/"+url.PathEscape(state.ID.ValueString()), nil, nil,
 	)
 	if status == http.StatusNotFound {
 		response.State.RemoveResource(ctx)
@@ -126,7 +126,7 @@ func (r *clientResource) Delete(
 		return
 	}
 
-	path := "/admin/clients/" + url.PathEscape(state.ID.ValueString())
+	path := "/api/admin/v1/clients/" + url.PathEscape(state.ID.ValueString())
 	if _, err := r.client.do(ctx, http.MethodDelete, path, nil, nil); err != nil {
 		// binding·file이 남아 있으면 filegate가 409로 거부한다.
 		response.Diagnostics.AddError("client delete failed", err.Error())

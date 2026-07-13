@@ -152,7 +152,7 @@ func (r *storageS3Resource) Create(
 
 	state := stateWithResolvedPublicEndpoint(plan)
 	body := apiModelFrom(state)
-	if _, err := r.client.do(ctx, http.MethodPost, "/admin/storages", body, nil); err != nil {
+	if _, err := r.client.do(ctx, http.MethodPost, "/api/admin/v1/storages", body, nil); err != nil {
 		response.Diagnostics.AddError("storage registration failed", err.Error())
 		return
 	}
@@ -172,7 +172,7 @@ func (r *storageS3Resource) Read(
 
 	var remote storageAPIModel
 	status, err := r.client.do(
-		ctx, http.MethodGet, "/admin/storages/"+url.PathEscape(state.ID.ValueString()), nil, &remote,
+		ctx, http.MethodGet, "/api/admin/v1/storages/"+url.PathEscape(state.ID.ValueString()), nil, &remote,
 	)
 	if status == http.StatusNotFound {
 		// 등록부에서 사라졌다 — state에서도 지워 재생성 계획이 서게 한다.
@@ -210,7 +210,7 @@ func (r *storageS3Resource) Update(
 	state := stateWithResolvedPublicEndpoint(plan)
 	body := apiModelFrom(state)
 	body.ID = "" // id는 경로로 간다
-	path := "/admin/storages/" + url.PathEscape(plan.ID.ValueString())
+	path := "/api/admin/v1/storages/" + url.PathEscape(plan.ID.ValueString())
 	if _, err := r.client.do(ctx, http.MethodPut, path, body, nil); err != nil {
 		response.Diagnostics.AddError("storage update failed", err.Error())
 		return
@@ -229,7 +229,7 @@ func (r *storageS3Resource) Delete(
 		return
 	}
 
-	path := "/admin/storages/" + url.PathEscape(state.ID.ValueString())
+	path := "/api/admin/v1/storages/" + url.PathEscape(state.ID.ValueString())
 	if _, err := r.client.do(ctx, http.MethodDelete, path, nil, nil); err != nil {
 		// 사용 중(참조되는) storage의 삭제는 filegate가 409로 거부한다.
 		response.Diagnostics.AddError("storage delete failed", err.Error())
