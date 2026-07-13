@@ -73,7 +73,7 @@ func (r *bindingResource) Configure(
 }
 
 func (r *bindingResource) bindingPath(model bindingResourceModel) string {
-	return "/admin/clients/" + url.PathEscape(model.ClientID.ValueString()) +
+	return "/api/admin/v1/clients/" + url.PathEscape(model.ClientID.ValueString()) +
 		"/bindings/" + url.PathEscape(model.Intent.ValueString())
 }
 

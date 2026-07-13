@@ -10,8 +10,8 @@ import (
 
 func TestAPIClientNormalizesTrailingSlash(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(response http.ResponseWriter, request *http.Request) {
-		if request.URL.Path != "/admin/clients" {
-			t.Fatalf("path = %q, want /admin/clients", request.URL.Path)
+		if request.URL.Path != "/api/admin/v1/clients" {
+			t.Fatalf("path = %q, want /api/admin/v1/clients", request.URL.Path)
 		}
 		if request.Header.Get("Authorization") != "Bearer fgop_test" {
 			t.Fatalf("Authorization header mismatch")
@@ -21,7 +21,7 @@ func TestAPIClientNormalizesTrailingSlash(t *testing.T) {
 	defer server.Close()
 
 	client := newAPIClient(server.URL+"/", "fgop_test")
-	status, err := client.do(context.Background(), http.MethodGet, "/admin/clients", nil, nil)
+	status, err := client.do(context.Background(), http.MethodGet, "/api/admin/v1/clients", nil, nil)
 	if err != nil {
 		t.Fatalf("client.do returned error: %v", err)
 	}
@@ -40,11 +40,11 @@ func TestAPIClientReturnsAPIErrorMessage(t *testing.T) {
 	defer server.Close()
 
 	client := newAPIClient(server.URL, "fgop_test")
-	status, err := client.do(context.Background(), http.MethodPost, "/admin/storages", map[string]string{"id": "x"}, nil)
+	status, err := client.do(context.Background(), http.MethodPost, "/api/admin/v1/storages", map[string]string{"id": "x"}, nil)
 	if status != http.StatusConflict {
 		t.Fatalf("status = %d, want %d", status, http.StatusConflict)
 	}
-	if err == nil || err.Error() != "POST /admin/storages: already exists" {
+	if err == nil || err.Error() != "POST /api/admin/v1/storages: already exists" {
 		t.Fatalf("err = %v, want API error message", err)
 	}
 }

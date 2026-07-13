@@ -94,7 +94,7 @@ func (r *storageFsResource) Create(
 		return
 	}
 	body := fsAPIModelFrom(plan)
-	if _, err := r.client.do(ctx, http.MethodPost, "/admin/storages", body, nil); err != nil {
+	if _, err := r.client.do(ctx, http.MethodPost, "/api/admin/v1/storages", body, nil); err != nil {
 		response.Diagnostics.AddError("storage registration failed", err.Error())
 		return
 	}
@@ -115,7 +115,7 @@ func (r *storageFsResource) Read(
 	status, err := r.client.do(
 		ctx,
 		http.MethodGet,
-		"/admin/storages/"+url.PathEscape(state.ID.ValueString()),
+		"/api/admin/v1/storages/"+url.PathEscape(state.ID.ValueString()),
 		nil,
 		&remote,
 	)
@@ -144,7 +144,7 @@ func (r *storageFsResource) Update(
 	}
 	body := fsAPIModelFrom(plan)
 	body.ID = "" // id는 경로로 간다
-	path := "/admin/storages/" + url.PathEscape(plan.ID.ValueString())
+	path := "/api/admin/v1/storages/" + url.PathEscape(plan.ID.ValueString())
 	if _, err := r.client.do(ctx, http.MethodPut, path, body, nil); err != nil {
 		response.Diagnostics.AddError("storage update failed", err.Error())
 		return
@@ -162,7 +162,7 @@ func (r *storageFsResource) Delete(
 	if response.Diagnostics.HasError() {
 		return
 	}
-	path := "/admin/storages/" + url.PathEscape(state.ID.ValueString())
+	path := "/api/admin/v1/storages/" + url.PathEscape(state.ID.ValueString())
 	if _, err := r.client.do(ctx, http.MethodDelete, path, nil, nil); err != nil {
 		response.Diagnostics.AddError("storage delete failed", err.Error())
 	}
