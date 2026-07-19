@@ -1,4 +1,4 @@
-## 0.2.0 (Unreleased)
+## 0.2.0 (2026-07-19)
 
 BREAKING CHANGES:
 
