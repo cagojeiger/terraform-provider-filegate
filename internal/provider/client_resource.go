@@ -13,9 +13,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// filegate_client — 서비스 신원이자 곧 S3 버킷 (spec 01). client의 id가 버킷이며,
-// 파일이 놓일 base storage를 storage_id로 소유한다.
-// 파일이 남아 있으면 destroy가 409로 거부된다 — TF 의존 순서가 지켜준다.
 type clientResource struct {
 	client *apiClient
 }
@@ -151,7 +148,6 @@ func (r *clientResource) Delete(
 	}
 }
 
-// id로 import하면 Read가 storage_id를 다시 읽어 채운다.
 func (r *clientResource) ImportState(
 	ctx context.Context,
 	request resource.ImportStateRequest,
