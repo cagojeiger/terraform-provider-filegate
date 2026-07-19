@@ -3,18 +3,19 @@
 page_title: "filegate_client Resource - filegate"
 subcategory: ""
 description: |-
-  filegate를 쓰는 서비스의 등록 단위. 키와 intent 이름의 네임스페이스다.
+  filegate를 쓰는 서비스의 등록 단위. id가 곧 S3 버킷이고, base storage를 소유한다.
 ---
 
 # filegate_client (Resource)
 
-filegate를 쓰는 서비스의 등록 단위. 키와 intent 이름의 네임스페이스다.
+filegate를 쓰는 서비스의 등록 단위. id가 곧 S3 버킷이고, base storage를 소유한다.
 
 ## Example Usage
 
 ```terraform
 resource "filegate_client" "notegate" {
-  id = "notegate"
+  id         = "notegate"
+  storage_id = filegate_storage_s3.r2.id
 }
 ```
 
@@ -23,4 +24,5 @@ resource "filegate_client" "notegate" {
 
 ### Required
 
-- `id` (String) 안정 슬러그 (생성 후 불변 — 바꾸면 재생성).
+- `id` (String) 안정 슬러그이자 곧 S3 버킷 이름 (생성 후 불변 — 바꾸면 재생성).
+- `storage_id` (String) 이 client의 base storage. 파일이 놓일 저장 공간이다 (생성 후 불변 — 바꾸면 재생성).

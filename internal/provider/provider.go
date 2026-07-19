@@ -103,7 +103,6 @@ func (p *filegateProvider) Resources(_ context.Context) []func() resource.Resour
 		NewClientResource,
 		NewClientKeyResource,
 		NewClientS3CredentialResource,
-		NewBindingResource,
 	}
 }
 

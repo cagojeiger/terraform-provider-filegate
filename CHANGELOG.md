@@ -1,3 +1,11 @@
+## 0.3.0
+
+BREAKING CHANGES:
+
+* **Removed Resource:** `filegate_binding` — 배치 엣지 리소스를 제거한다. client가 base storage를 직접 소유한다.
+* `filegate_client`는 이제 `storage_id`(base storage)를 필수로 요구한다 — client의 id가 곧 S3 버킷이다.
+* `intent` 개념을 제거한다.
+
 ## 0.2.0 (2026-07-19)
 
 BREAKING CHANGES:

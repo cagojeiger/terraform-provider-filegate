@@ -1,7 +1,7 @@
 # terraform-provider-filegate
 
 [filegate](https://github.com/cagojeiger/filegate) 운영자 API의 Terraform 프로바이더.
-등록부(storages · clients · bindings)를 선언적으로 관리한다 — 정본은 filegate DB이고,
+등록부(storages · clients)를 선언적으로 관리한다 — 정본은 filegate DB이고,
 이 프로바이더는 `.tf` 선언과 등록부를 맞추는 얇은 클라이언트다.
 
 filegate는 셀프호스트 서비스라, 프로바이더는 **관리 대상 인스턴스의 주소**(endpoint)와
@@ -38,9 +38,8 @@ provider "filegate" {
 
 - `filegate_storage_s3` — s3 호환 저장 공간 (직결 기본, `force_relay`로 중계 강제)
 - `filegate_storage_fs` — 로컬/NFS 파일시스템 저장 공간 (항상 중계)
-- `filegate_client` — 서비스 신원
+- `filegate_client` — 서비스 신원이자 곧 S3 버킷 (base storage를 `storage_id`로 소유)
 - `filegate_client_key` — 클라이언트 키 (해시만 등록; raw는 TF state에만)
-- `filegate_binding` — `(client, intent) → storage` 배치 엣지
 
 전체 그래프를 한 번에 세우는 예시는 [`examples/main.tf`](examples/main.tf) 참고.
 
